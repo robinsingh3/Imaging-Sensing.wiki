@@ -132,7 +132,7 @@ Implementation: Train a neural network on datasets of noisy and clean images. Ap
 
 Implement a function in Python that performs a convolution operation on a grayscale image without using any high-level libraries like OpenCV or NumPy's convolve functions. The function should accept a 2D image array and a 2D kernel, and return the convolved image. Ensure that the function handles edge cases appropriately (e.g., padding).
 
-`    def convolve2d(image, kernel):`
+`def convolve2d(image, kernel):`
     `import numpy as np`
 
     `# Flip the kernel`
@@ -159,5 +159,31 @@ Implement a function in Python that performs a convolution operation on a graysc
             `output[x, y] = (kernel * region).sum()`
     
     `return output`
+
+# Example usage:
+if __name__ == "__main__":
+    import numpy as np
+    from scipy import misc
+    import matplotlib.pyplot as plt
+
+    # Load sample image
+    image = misc.face(gray=True).astype(np.float32)
+
+    # Define a kernel (e.g., Gaussian blur)
+    kernel = np.array([[1, 2, 1],
+                       [2, 4, 2],
+                       [1, 2, 1]]) / 16
+
+    # Convolve image
+    convolved_image = convolve2d(image, kernel)
+
+    # Display images
+    plt.subplot(1, 2, 1)
+    plt.title('Original')
+    plt.imshow(image, cmap='gray')
+    plt.subplot(1, 2, 2)
+    plt.title('Convolved')
+    plt.imshow(convolved_image, cmap='gray')
+    plt.show()
 
 ### Example usage:
