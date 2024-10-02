@@ -160,7 +160,7 @@ Implement a function in Python that performs a convolution operation on a graysc
     
     `return output`
 
-# Example usage:
+### Example usage:
 if __name__ == "__main__":
     import numpy as np
     from scipy import misc
@@ -186,4 +186,62 @@ if __name__ == "__main__":
     plt.imshow(convolved_image, cmap='gray')
     plt.show()
 
-### Example usage:
+### Question 2:
+
+You are given a raw Bayer pattern image from a CMOS sensor. Write a Python function to perform demosaicing to convert it into a full-color RGB image. Do not use any external libraries for demosaicing; implement the basic bilinear interpolation algorithm yourself.
+
+Sample code: 
+
+def demosaic_bilinear(bayer_image):
+    import numpy as np
+
+    height, width = bayer_image.shape
+    rgb_image = np.zeros((height, width, 3), dtype=bayer_image.dtype)
+
+    # Red channel
+    rgb_image[0::2, 0::2, 0] = bayer_image[0::2, 0::2]  # R at red positions
+
+    # Blue channel
+    rgb_image[1::2, 1::2, 2] = bayer_image[1::2, 1::2]  # B at blue positions
+
+    # Green channel
+    rgb_image[0::2, 1::2, 1] = bayer_image[0::2, 1::2]  # G at green positions on red rows
+    rgb_image[1::2, 0::2, 1] = bayer_image[1::2, 0::2]  # G at green positions on blue rows
+
+    # Interpolate missing values
+    for channel in range(3):
+        mask = rgb_image[:, :, channel] == 0
+        rgb_image[:, :, channel] = np.where(
+            mask,
+            (np.roll(rgb_image[:, :, channel], 1, axis=0) +
+             np.roll(rgb_image[:, :, channel], -1, axis=0) +
+             np.roll(rgb_image[:, :, channel], 1, axis=1) +
+             np.roll(rgb_image[:, :, channel], -1, axis=1)) / 4,
+            rgb_image[:, :, channel]
+        )
+
+    return rgb_image
+
+# Example usage:
+if __name__ == "__main__":
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    # Simulate a simple Bayer pattern image
+    height, width = 100, 100
+    bayer_image = np.zeros((height, width), dtype=np.uint8)
+
+    # Assign some arbitrary values for demonstration
+    bayer_image[0::2, 0::2] = 255  # Red pixels
+    bayer_image[1::2, 1::2] = 100  # Blue pixels
+    bayer_image[0::2, 1::2] = 150  # Green pixels
+    bayer_image[1::2, 0::2] = 150  # Green pixels
+
+    # Perform demosaicing
+    rgb_image = demosaic_bilinear(bayer_image)
+
+    # Display the result
+    plt.imshow(rgb_image.astype(np.uint8))
+    plt.title('Demosaiced Image')
+    plt.axis('off')
+    plt.show()
