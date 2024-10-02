@@ -253,7 +253,7 @@ Write a Python program to detect and match keypoints between two images using th
 
 ### Sample code: 
 
-def sift_keypoint_matching(img1, img2):
+  def sift_keypoint_matching(img1, img2):
     import cv2
     import numpy as np
 
@@ -275,7 +275,7 @@ def sift_keypoint_matching(img1, img2):
     img_matches = cv2.drawMatches(img1, kp1, img2, kp2, matches[:10], None, flags=cv2.DrawMatchesFlags_NOT_DRAW_SINGLE_POINTS)
     return img_matches
 
-# Example usage:
+### Example usage:
 if __name__ == "__main__":
     import cv2
     import matplotlib.pyplot as plt
@@ -304,8 +304,6 @@ Design a Python function that performs real-time edge detection on video frames 
 
 ### Answer:
 
-python
-Copy code
 import cv2
 import numpy as np
 import threading
@@ -377,8 +375,6 @@ Write a Python script that reads a large image file (e.g., 10,000 x 10,000 pixel
 
 ### Answer:
 
-python
-Copy code
 def histogram_equalization_large_image(image_path, output_path):
     import cv2
     import numpy as np
@@ -417,7 +413,7 @@ def histogram_equalization_large_image(image_path, output_path):
     # Save the result
     cv2.imwrite(output_path, equalized_img)
 
-# Example usage:
+### Example usage:
 if __name__ == "__main__":
     histogram_equalization_large_image('large_image.jpg', 'equalized_image.jpg')
 Explanation:
@@ -431,11 +427,9 @@ Memory Efficiency: By processing blocks sequentially, the script uses a constant
 
 Implement a Python function that applies a custom gamma correction to an image. The function should accept an image and a gamma value, and return the gamma-corrected image. Avoid using built-in functions that perform gamma correction; implement the mapping yourself.
 
-Answer:
+### Answer:
 
-python
-Copy code
-def gamma_correction(image, gamma):
+    def gamma_correction(image, gamma):
     import numpy as np
 
     # Normalize the image to [0,1]
@@ -449,7 +443,7 @@ def gamma_correction(image, gamma):
 
     return gamma_corrected
 
-# Example usage:
+### Example usage:
 if __name__ == "__main__":
     import cv2
     import matplotlib.pyplot as plt
@@ -482,9 +476,7 @@ Write a Python function that estimates the optical flow between two consecutive 
 
 ### Answer:
 
-python
-Copy code
-def lucas_kanade_optical_flow(img1, img2, window_size=5):
+    def lucas_kanade_optical_flow(img1, img2, window_size=5):
     import numpy as np
     import cv2
 
@@ -520,8 +512,8 @@ def lucas_kanade_optical_flow(img1, img2, window_size=5):
 
     return flow
 
-# Example usage:
-if __name__ == "__main__":
+### Example usage:
+  if __name__ == "__main__":
     import cv2
     import numpy as np
 
@@ -550,6 +542,7 @@ if __name__ == "__main__":
     cv2.imshow('Optical Flow', flow_image)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
+
 Note: This implementation is computationally intensive and may not perform well on large images. Optimizations and approximations are typically used in practice.
 
 ### Question 8:
@@ -558,9 +551,7 @@ Create a Python function that implements k-means clustering for color quantizati
 
 ### Answer:
 
-python
-Copy code
-def k_means_color_quantization(image, k=8, max_iter=10):
+    def k_means_color_quantization(image, k=8, max_iter=10):
     import numpy as np
 
     # Reshape the image to a 2D array of pixels
@@ -591,7 +582,7 @@ def k_means_color_quantization(image, k=8, max_iter=10):
 
     return quantized_image
 
-# Example usage:
+### Example usage:
 if __name__ == "__main__":
     import cv2
     import matplotlib.pyplot as plt
@@ -625,8 +616,6 @@ Implement a Python function that detects circles in an image using the Hough Cir
 
 ### Answer:
 
-python
-Copy code
 def hough_circle_detection(image, radius, threshold):
     import numpy as np
     from skimage.feature import canny
@@ -661,7 +650,7 @@ def hough_circle_detection(image, radius, threshold):
 
     return centers, accumulator
 
-# Example usage:
+### Example usage:
 if __name__ == "__main__":
     import cv2
     import matplotlib.pyplot as plt
@@ -694,8 +683,6 @@ Write a Python function that performs image stitching to create a panorama from 
 
 ### Answer:
 
-python
-Copy code
 def stitch_images(img1, img2):
     import cv2
     import numpy as np
