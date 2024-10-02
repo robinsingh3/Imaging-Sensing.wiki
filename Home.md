@@ -123,3 +123,7 @@ Role of Machine Learning:
 Enhancement: Improves image quality through learned models. Automation: Automates complex image processing tasks. Feature Extraction: Identifies patterns and features within images. Example: Noise Reduction
 
 Implementation: Train a neural network on datasets of noisy and clean images. Application: The model learns to remove noise while preserving details. Applied in real-time to enhance image quality in low-light conditions.
+
+
+## Coding Questions w/ Sample Codes
+
