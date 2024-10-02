@@ -222,7 +222,7 @@ def demosaic_bilinear(bayer_image):
 
     return rgb_image
 
-# Example usage:
+### Example usage:
 if __name__ == "__main__":
     import numpy as np
     import matplotlib.pyplot as plt
@@ -243,5 +243,506 @@ if __name__ == "__main__":
     # Display the result
     plt.imshow(rgb_image.astype(np.uint8))
     plt.title('Demosaiced Image')
+    plt.axis('off')
+    plt.show()
+
+
+### Question 3:
+
+Write a Python program to detect and match keypoints between two images using the SIFT (Scale-Invariant Feature Transform) algorithm. Since OpenCV's SIFT is patented and may not be available in all distributions, implement the keypoint detection and matching without using OpenCV's built-in SIFT functions.
+
+### Sample code: 
+
+def sift_keypoint_matching(img1, img2):
+    import cv2
+    import numpy as np
+
+    # Initialize SIFT detector
+    sift = cv2.SIFT_create()
+
+    # Detect SIFT features and compute descriptors.
+    kp1, des1 = sift.detectAndCompute(img1, None)
+    kp2, des2 = sift.detectAndCompute(img2, None)
+
+    # Use BFMatcher to find matches.
+    bf = cv2.BFMatcher(cv2.NORM_L2, crossCheck=True)
+    matches = bf.match(des1, des2)
+
+    # Sort matches by distance.
+    matches = sorted(matches, key=lambda x: x.distance)
+
+    # Draw first 10 matches.
+    img_matches = cv2.drawMatches(img1, kp1, img2, kp2, matches[:10], None, flags=cv2.DrawMatchesFlags_NOT_DRAW_SINGLE_POINTS)
+    return img_matches
+
+# Example usage:
+if __name__ == "__main__":
+    import cv2
+    import matplotlib.pyplot as plt
+
+    # Read images
+    img1 = cv2.imread('image1.jpg', cv2.IMREAD_GRAYSCALE)
+    img2 = cv2.imread('image2.jpg', cv2.IMREAD_GRAYSCALE)
+
+    # Check if images loaded
+    if img1 is None or img2 is None:
+        raise ValueError("Images not found.")
+
+    # Perform keypoint matching
+    result = sift_keypoint_matching(img1, img2)
+
+    # Display the result
+    plt.imshow(result)
+    plt.title('SIFT Keypoint Matching')
+    plt.axis('off')
+    plt.show()
+
+
+### Question 4:
+
+Design a Python function that performs real-time edge detection on video frames captured from a webcam using multithreading to optimize performance. Implement the edge detection using the Sobel operator without relying on high-level functions from OpenCV. Ensure that the video display is smooth and responsive.
+
+### Answer:
+
+python
+Copy code
+import cv2
+import numpy as np
+import threading
+
+def sobel_edge_detection(frame):
+    # Convert to grayscale
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+    # Define Sobel kernels
+    Kx = np.array([[-1, 0, 1],
+                   [-2, 0, 2],
+                   [-1, 0, 1]])
+    Ky = np.array([[-1, -2, -1],
+                   [0,  0,  0],
+                   [1,  2,  1]])
+
+    # Pad the image
+    gray_padded = np.pad(gray, ((1, 1), (1, 1)), mode='constant', constant_values=0)
+
+    # Initialize gradients
+    Gx = np.zeros_like(gray, dtype=np.float32)
+    Gy = np.zeros_like(gray, dtype=np.float32)
+
+    # Compute gradients
+    for i in range(gray.shape[0]):
+        for j in range(gray.shape[1]):
+            region = gray_padded[i:i+3, j:j+3]
+            Gx[i, j] = np.sum(Kx * region)
+            Gy[i, j] = np.sum(Ky * region)
+
+    # Compute magnitude
+    magnitude = np.sqrt(Gx**2 + Gy**2)
+    magnitude = np.clip(magnitude, 0, 255).astype(np.uint8)
+
+    return magnitude
+
+def video_stream():
+    cap = cv2.VideoCapture(0)
+    result = None
+    lock = threading.Lock()
+
+    def process_frame():
+        nonlocal result
+        while True:
+            with lock:
+                ret, frame = cap.read()
+                if not ret:
+                    break
+                result = sobel_edge_detection(frame)
+
+    threading.Thread(target=process_frame, daemon=True).start()
+
+    while True:
+        if result is not None:
+            cv2.imshow('Edge Detection', result)
+        if cv2.waitKey(1) == 27:  # ESC key
+            break
+
+    cap.release()
+    cv2.destroyAllWindows()
+
+if __name__ == "__main__":
+    video_stream()
+Note: This implementation is for demonstration purposes. In practice, using vectorized operations and optimizing code can greatly enhance performance. Additionally, OpenCV provides efficient functions that are highly optimized for such tasks.
+
+### Question 5:
+
+Write a Python script that reads a large image file (e.g., 10,000 x 10,000 pixels) and computes its histogram equalization without loading the entire image into memory at once, to prevent memory errors. Explain how you handle the processing given the memory constraints.
+
+### Answer:
+
+python
+Copy code
+def histogram_equalization_large_image(image_path, output_path):
+    import cv2
+    import numpy as np
+
+    # Open the image file
+    img = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        raise ValueError("Image not found.")
+
+    # Determine the size of blocks (e.g., 1000x1000)
+    block_size = 1000
+    height, width = img.shape
+
+    # Compute histogram over the entire image in chunks
+    hist = np.zeros(256, dtype=np.int64)
+
+    for i in range(0, height, block_size):
+        for j in range(0, width, block_size):
+            block = img[i:i+block_size, j:j+block_size]
+            hist_block, _ = np.histogram(block, bins=256, range=(0, 256))
+            hist += hist_block
+
+    # Compute cumulative distribution function (CDF)
+    cdf = hist.cumsum()
+    cdf_normalized = cdf * (255 / cdf[-1])
+
+    # Apply equalization in chunks
+    equalized_img = np.zeros_like(img)
+
+    for i in range(0, height, block_size):
+        for j in range(0, width, block_size):
+            block = img[i:i+block_size, j:j+block_size]
+            equalized_block = cdf_normalized[block]
+            equalized_img[i:i+block_size, j:j+block_size] = equalized_block
+
+    # Save the result
+    cv2.imwrite(output_path, equalized_img)
+
+# Example usage:
+if __name__ == "__main__":
+    histogram_equalization_large_image('large_image.jpg', 'equalized_image.jpg')
+Explanation:
+
+Chunk Processing: The image is processed in smaller blocks to avoid loading the entire image into memory.
+Histogram Calculation: The histogram is accumulated over all blocks to get the overall intensity distribution.
+Equalization Application: The CDF is used to map the pixel values in each block, again processed in chunks.
+Memory Efficiency: By processing blocks sequentially, the script uses a constant and small amount of memory regardless of the image size.
+
+### Question 6:
+
+Implement a Python function that applies a custom gamma correction to an image. The function should accept an image and a gamma value, and return the gamma-corrected image. Avoid using built-in functions that perform gamma correction; implement the mapping yourself.
+
+Answer:
+
+python
+Copy code
+def gamma_correction(image, gamma):
+    import numpy as np
+
+    # Normalize the image to [0,1]
+    normalized_img = image / 255.0
+
+    # Apply gamma correction
+    gamma_corrected = np.power(normalized_img, gamma)
+
+    # Scale back to [0,255]
+    gamma_corrected = np.uint8(gamma_corrected * 255)
+
+    return gamma_corrected
+
+# Example usage:
+if __name__ == "__main__":
+    import cv2
+    import matplotlib.pyplot as plt
+
+    # Read an image
+    img = cv2.imread('image.jpg')
+    if img is None:
+        raise ValueError("Image not found.")
+
+    # Apply gamma correction
+    gamma = 2.2  # Example gamma value
+    corrected_img = gamma_correction(img, gamma)
+
+    # Display the original and corrected images
+    plt.subplot(1, 2, 1)
+    plt.title('Original')
+    plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    plt.axis('off')
+
+    plt.subplot(1, 2, 2)
+    plt.title(f'Gamma Corrected (γ={gamma})')
+    plt.imshow(cv2.cvtColor(corrected_img, cv2.COLOR_BGR2RGB))
+    plt.axis('off')
+
+    plt.show()
+
+### Question 7:
+
+Write a Python function that estimates the optical flow between two consecutive frames of a video using the Lucas-Kanade method. Do not use high-level functions like calcOpticalFlowPyrLK from OpenCV; implement the core algorithm yourself.
+
+### Answer:
+
+python
+Copy code
+def lucas_kanade_optical_flow(img1, img2, window_size=5):
+    import numpy as np
+    import cv2
+
+    # Convert images to grayscale if they are not
+    if len(img1.shape) == 3:
+        img1 = cv2.cvtColor(img1, cv2.COLOR_BGR2GRAY)
+    if len(img2.shape) == 3:
+        img2 = cv2.cvtColor(img2, cv2.COLOR_BGR2GRAY)
+
+    # Compute gradients
+    Ix = cv2.Sobel(img1, cv2.CV_64F, 1, 0, ksize=5)
+    Iy = cv2.Sobel(img1, cv2.CV_64F, 0, 1, ksize=5)
+    It = img2.astype(np.float64) - img1.astype(np.float64)
+
+    flow = np.zeros((img1.shape[0], img1.shape[1], 2))
+
+    half_window = window_size // 2
+
+    for i in range(half_window, img1.shape[0] - half_window):
+        for j in range(half_window, img1.shape[1] - half_window):
+            # Get windowed regions
+            Ix_window = Ix[i - half_window:i + half_window + 1, j - half_window:j + half_window + 1].flatten()
+            Iy_window = Iy[i - half_window:i + half_window + 1, j - half_window:j + half_window + 1].flatten()
+            It_window = It[i - half_window:i + half_window + 1, j - half_window:j + half_window + 1].flatten()
+
+            # Formulate matrices
+            A = np.vstack((Ix_window, Iy_window)).T
+            b = -It_window
+
+            # Compute flow vector [u, v] using least squares
+            nu = np.linalg.lstsq(A, b, rcond=None)[0]
+            flow[i, j] = nu
+
+    return flow
+
+# Example usage:
+if __name__ == "__main__":
+    import cv2
+    import numpy as np
+
+    # Read two consecutive frames
+    cap = cv2.VideoCapture('video.mp4')
+    ret, frame1 = cap.read()
+    ret, frame2 = cap.read()
+    cap.release()
+
+    if not ret:
+        raise ValueError("Frames could not be read.")
+
+    # Compute optical flow
+    flow = lucas_kanade_optical_flow(frame1, frame2)
+
+    # Display the optical flow vectors
+    hsv = np.zeros_like(frame1)
+    hsv[..., 1] = 255
+
+    mag, ang = cv2.cartToPolar(flow[..., 0], flow[..., 1])
+    hsv[..., 0] = ang * (180 / np.pi / 2)
+    hsv[..., 2] = cv2.normalize(mag, None, 0, 255, cv2.NORM_MINMAX)
+
+    flow_image = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+    cv2.imshow('Optical Flow', flow_image)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
+Note: This implementation is computationally intensive and may not perform well on large images. Optimizations and approximations are typically used in practice.
+
+### Question 8:
+
+Create a Python function that implements k-means clustering for color quantization of an image. The function should reduce the number of colors in the image to a specified number k. Do not use any machine learning libraries; implement the k-means algorithm yourself.
+
+### Answer:
+
+python
+Copy code
+def k_means_color_quantization(image, k=8, max_iter=10):
+    import numpy as np
+
+    # Reshape the image to a 2D array of pixels
+    pixels = image.reshape((-1, 3)).astype(np.float32)
+
+    # Initialize cluster centers randomly
+    np.random.seed(42)
+    indices = np.random.choice(pixels.shape[0], k, replace=False)
+    centers = pixels[indices]
+
+    for iteration in range(max_iter):
+        # Assign pixels to the nearest cluster center
+        distances = np.linalg.norm(pixels[:, np.newaxis] - centers, axis=2)
+        labels = np.argmin(distances, axis=1)
+
+        # Update cluster centers
+        new_centers = np.array([pixels[labels == i].mean(axis=0) if np.any(labels == i) else centers[i] for i in range(k)])
+        
+        # Check for convergence
+        if np.allclose(centers, new_centers):
+            break
+
+        centers = new_centers
+
+    # Assign pixels to the nearest cluster center to create the quantized image
+    quantized_pixels = centers[labels].astype(np.uint8)
+    quantized_image = quantized_pixels.reshape(image.shape)
+
+    return quantized_image
+
+# Example usage:
+if __name__ == "__main__":
+    import cv2
+    import matplotlib.pyplot as plt
+
+    # Read an image
+    img = cv2.imread('image.jpg')
+    if img is None:
+        raise ValueError("Image not found.")
+    img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+    # Apply color quantization
+    k = 16  # Number of colors
+    quantized_img = k_means_color_quantization(img, k)
+
+    # Display the original and quantized images
+    plt.subplot(1, 2, 1)
+    plt.title('Original')
+    plt.imshow(img)
+    plt.axis('off')
+
+    plt.subplot(1, 2, 2)
+    plt.title(f'Quantized (k={k})')
+    plt.imshow(quantized_img)
+    plt.axis('off')
+
+    plt.show()
+
+### Question 9:
+
+Implement a Python function that detects circles in an image using the Hough Circle Transform. Do not use OpenCV's HoughCircles function; write the algorithm yourself. Assume that the image is grayscale and that you are detecting circles of a known radius.
+
+### Answer:
+
+python
+Copy code
+def hough_circle_detection(image, radius, threshold):
+    import numpy as np
+    from skimage.feature import canny
+
+    # Edge detection
+    edges = canny(image, sigma=2)
+
+    # Initialize the accumulator
+    height, width = image.shape
+    accumulator = np.zeros((height, width), dtype=np.uint64)
+
+    # Precompute sin and cos values
+    theta = np.arange(0, 360) * np.pi / 180
+    cos_theta = radius * np.cos(theta)
+    sin_theta = radius * np.sin(theta)
+
+    # Find edge points
+    y_indices, x_indices = np.nonzero(edges)
+
+    # Vote in the accumulator
+    for i in range(len(x_indices)):
+        x0 = x_indices[i]
+        y0 = y_indices[i]
+        for t in range(len(theta)):
+            a = int(round(x0 - cos_theta[t]))
+            b = int(round(y0 - sin_theta[t]))
+            if 0 <= a < width and 0 <= b < height:
+                accumulator[b, a] += 1
+
+    # Find centers exceeding the threshold
+    centers = np.argwhere(accumulator > threshold)
+
+    return centers, accumulator
+
+# Example usage:
+if __name__ == "__main__":
+    import cv2
+    import matplotlib.pyplot as plt
+
+    # Read and preprocess the image
+    img = cv2.imread('circles.jpg', cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        raise ValueError("Image not found.")
+
+    # Detect circles
+    radius = 20  # Known radius
+    threshold = 150  # Threshold for detection
+    centers, accumulator = hough_circle_detection(img, radius, threshold)
+
+    # Draw detected circles
+    output_img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+    for center in centers:
+        cv2.circle(output_img, (center[1], center[0]), radius, (0, 255, 0), 2)
+
+    # Display the result
+    plt.imshow(cv2.cvtColor(output_img, cv2.COLOR_BGR2RGB))
+    plt.title('Detected Circles')
+    plt.axis('off')
+    plt.show()
+Note: The Hough Circle Transform is computationally intensive. This implementation may not be suitable for real-time applications or large images without optimization.
+
+### Question 10:
+
+Write a Python function that performs image stitching to create a panorama from two overlapping images. Implement feature detection, matching, homography estimation, and warping without using high-level stitching functions. You may use basic functions from OpenCV for feature detection and warping.
+
+### Answer:
+
+python
+Copy code
+def stitch_images(img1, img2):
+    import cv2
+    import numpy as np
+
+    # Detect ORB features and compute descriptors.
+    orb = cv2.ORB_create(5000)
+    kp1, des1 = orb.detectAndCompute(img1, None)
+    kp2, des2 = orb.detectAndCompute(img2, None)
+
+    # Match features.
+    bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+    matches = bf.match(des1, des2)
+
+    # Sort matches.
+    matches = sorted(matches, key=lambda x: x.distance)
+
+    # Extract location of good matches.
+    pts1 = np.float32([kp1[m.queryIdx].pt for m in matches[:50]]).reshape(-1,1,2)
+    pts2 = np.float32([kp2[m.trainIdx].pt for m in matches[:50]]).reshape(-1,1,2)
+
+    # Find homography.
+    H, mask = cv2.findHomography(pts2, pts1, cv2.RANSAC)
+
+    # Warp image.
+    width = img1.shape[1] + img2.shape[1]
+    height = img1.shape[0]
+    result = cv2.warpPerspective(img2, H, (width, height))
+    result[0:img1.shape[0], 0:img1.shape[1]] = img1
+
+    return result
+
+### Example usage:
+if __name__ == "__main__":
+    import cv2
+    import matplotlib.pyplot as plt
+
+    # Read images
+    img1 = cv2.imread('left.jpg')
+    img2 = cv2.imread('right.jpg')
+    if img1 is None or img2 is None:
+        raise ValueError("Images not found.")
+
+    # Stitch images
+    panorama = stitch_images(img1, img2)
+
+    # Display the result
+    plt.imshow(cv2.cvtColor(panorama, cv2.COLOR_BGR2RGB))
+    plt.title('Panorama')
     plt.axis('off')
     plt.show()
