@@ -1,4 +1,4 @@
-Welcome to the Imaging-Sensing wiki!
+Welcome to the Imaging-Sensing Questions for Interview Prep!
 
 
 ### # Question 1:
@@ -97,25 +97,25 @@ Communication: Establish clear channels and regular meetings. Shared Goals: Alig
 
 ### Question 12: Provide an example of how you would use computer vision algorithms in developing imaging solutions. What specific algorithms might be relevant, and how would they be applied?
 
-Answer:
+### Answer:
 
 Example: Implementing an Automatic Focus System
 
 Algorithms Used: Edge Detection (e.g., Sobel, Canny): Assess image sharpness. Contrast Measurement: Use local variance to evaluate focus. Application: Capture images at different focus settings. Apply algorithms to determine the sharpness at each setting. Adjust the lens to the position with the highest sharpness metric.
 
-Question 13: What are some of the latest advancements in image sensor technology, and how do they impact imaging systems in mobile devices?
+### Question 13: What are some of the latest advancements in image sensor technology, and how do they impact imaging systems in mobile devices?
 
-Answer: Advancements:
+### Answer: Advancements:
 
 Stacked Sensors: Layered design improves speed and efficiency. Dual Pixel Technology: Enhances autofocus performance. Quantum Dot Sensors: Increases sensitivity and color accuracy. Time-of-Flight Sensors: Enables precise depth mapping for AR. Impact:
 
 Improved Image Quality: Better low-light performance and dynamic range. Enhanced Features: Enables advanced functions like AR and portrait modes. Efficiency: Reduces power consumption, prolonging battery life.
 
-Question 15:
+### Question 15:
 
 Describe the role of machine learning in modern imaging systems. Provide an example of how it can be used to enhance camera performance.
 
-Answer:
+### Answer:
 
 Role of Machine Learning:
 
