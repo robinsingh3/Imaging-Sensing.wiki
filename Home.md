@@ -158,31 +158,6 @@ Implement a function in Python that performs a convolution operation on a graysc
             region = padded_image[x:x + x_kern, y:y + y_kern]
             output[x, y] = (kernel * region).sum()
     
-    return output
+    return output'
 
-# Example usage:
-if __name__ == "__main__":
-    import numpy as np
-    from scipy import misc
-    import matplotlib.pyplot as plt
-
-    # Load sample image
-    image = misc.face(gray=True).astype(np.float32)
-
-    # Define a kernel (e.g., Gaussian blur)
-    kernel = np.array([[1, 2, 1],
-                       [2, 4, 2],
-                       [1, 2, 1]]) / 16
-
-    # Convolve image
-    convolved_image = convolve2d(image, kernel)
-
-    # Display images
-    plt.subplot(1, 2, 1)
-    plt.title('Original')
-    plt.imshow(image, cmap='gray')
-    plt.subplot(1, 2, 2)
-    plt.title('Convolved')
-    plt.imshow(convolved_image, cmap='gray')
-    plt.show()
-`
+### Example usage:
